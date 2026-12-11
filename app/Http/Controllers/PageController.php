@@ -21,12 +21,12 @@ class PageController extends Controller
         $time = fn (string $key, int $fallback) => preg_match('/^\d{1,2}:\d{2}$/', (string) $r->query($key))
             ? Availability::toMin($r->query($key)) : $fallback;
         $defStart = max(420, min(1170, $now->hour * 60 + intdiv($now->minute, 30) * 30));
-        $start = $time('start', $defStart);
-        $end = $time('end', $start + 60);
+        $startMin = $time('start', $defStart);
+        $endMin = $time('end', $startMin + 60);
 
         $date = Availability::nextDate($day);
-        $error = $end <= $start ? 'End time must be later than start time.' : null;
-        $rooms = $error ? collect() : Availability::check($date, $start, $end);
+        $error = $endMin <= $startMin ? 'End time must be later than start time.' : null;
+        $rooms = $error ? collect() : Availability::check($date, $startMin, $endMin);
 
         $cancelledToday = ScheduleEntry::with(['room', 'cancellations' => fn ($q) => $q->where('date', $date->toDateString())])
             ->where('day', $day)
@@ -34,11 +34,41 @@ class PageController extends Controller
             ->orderBy('start_min')->get();
 
         $u = $r->user();
+
+        // The logged-in section's own assigned rooms
+        $mySchedule = $u->section !== null
+            ? ScheduleEntry::with('room')->where('section', $u->section)->orderBy('day')->orderBy('start_min')->get()->groupBy('day')
+            : collect();
+        $myToday = $u->section !== null
+            ? ScheduleEntry::with(['room', 'cancellations' => fn ($q) => $q->where('date', now()->toDateString())])
+                ->where('section', $u->section)->where('day', now()->dayOfWeekIso)->orderBy('start_min')->get()
+            : collect();
+        $myApproved = $u->section !== null
+            ? RoomRequest::with('room')->where('section', $u->section)->where('status', 'approved')
+                ->whereDate('date', '>=', now()->toDateString())->orderBy('date')->orderBy('start_min')->limit(10)->get()
+            : collect();
+
+        // My borrow requests (all statuses, newest first) — used by blade section "My borrow requests"
+        $mine = $u->section !== null
+            ? RoomRequest::with('room')->where('section', $u->section)
+                ->orderByDesc('date')->orderBy('start_min')->get()
+            : collect();
+
         return view('availability', [
-            'day' => $day, 'date' => $date, 'rooms' => $rooms, 'error' => $error, 'cancelledToday' => $cancelledToday,
-            'start' => Availability::hhmm($start), 'end' => Availability::hhmm($end),
+            'day' => $day,
+            'date' => $date,
+            // Blade uses $start/$end in <input type="time"> and passes them to Availability::toMin(),
+            // so they must be "13:30" strings, NOT minutes (810).
+            'start' => Availability::hhmm($startMin),
+            'end' => Availability::hhmm($endMin),
+            'rooms' => $rooms,
+            'error' => $error,
+            'cancelledToday' => $cancelledToday,
+            'mySchedule' => $mySchedule,
+            'myToday' => $myToday,
+            'myApproved' => $myApproved,
+            'mine' => $mine,
             'canBorrow' => $u->section !== null,
-            'mine' => $u->section !== null ? RoomRequest::with('room')->where('user_id', $u->id)->latest()->limit(15)->get() : collect(),
         ]);
     }
 
@@ -61,6 +91,10 @@ class PageController extends Controller
         $e = Availability::toMin($data['end']);
         $room = Availability::check($date, $s, $e)->firstWhere('id', (int) $data['room_id']);
         $back = ['day' => $date->dayOfWeekIso, 'start' => $data['start'], 'end' => $data['end']];
+
+        if (! $room) {
+            return redirect()->route('availability', $back)->withErrors(['room_id' => 'Room not found.']);
+        }
 
         if ($room->status !== 'Available') {
             return redirect()->route('availability', $back)->withErrors(['room_id' => "Room {$room->name} is {$room->status} at that time ({$room->note})."]);

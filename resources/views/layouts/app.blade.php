@@ -59,7 +59,17 @@
         details.borrow form { margin-top:8px; display:grid; gap:8px; } details.borrow input { width:100%; min-width:0; }
         .muted { color:var(--muted); } .inline { display:inline; }
         .empty { text-align:center; color:var(--muted); padding:26px; }
+                .thumb { width:54px; height:54px; object-fit:cover; border-radius:8px; border:1px solid var(--line); margin-right:4px; vertical-align:middle; }
+        .photo-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; }
+        .photo-card { background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+        .photo-card img { width:100%; height:170px; object-fit:cover; display:block; }
+        .photo-card > div { padding:10px 12px; font-size:.85rem; }
+        .pager { display:flex; align-items:center; gap:12px; margin-top:14px; }
+        input[type=file] { max-width:260px; }    
     </style>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
+
 </head>
 <body>
 <header class="top">
@@ -68,6 +78,10 @@
         @auth
         <nav>
             <a href="{{ route('availability') }}" class="{{ request()->routeIs('availability') ? 'on' : '' }}">Room availability</a>
+                        @if(auth()->user()->canCancelClasses())
+                <a href="{{ route('usage') }}" class="{{ request()->routeIs('usage') ? 'on' : '' }}">Time in / out</a>
+                <a href="{{ route('history') }}" class="{{ request()->routeIs('history') ? 'on' : '' }}">History</a>
+            @endif
             @if(auth()->user()->canCancelClasses())
                 <a href="{{ route('manage') }}" class="{{ request()->routeIs('manage') ? 'on' : '' }}">{{ auth()->user()->isAdmin() ? 'Cancel classes' : 'Cancel my class' }}</a>
             @endif

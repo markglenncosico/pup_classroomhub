@@ -1,9 +1,56 @@
 @extends('layouts.app')
 @section('title', 'Room availability')
 @section('content')
+<div class="responsive-page">
 <h1>Room Availability</h1>
 <p class="sub">Pick a day and time. Rooms follow the weekly semester schedule; cancelled classes free their room for that date.</p>
 
+    @if(auth()->user()->section)
+<div class="panel">
+    <h2>My assigned rooms · {{ auth()->user()->section }}</h2>
+    @if($mySchedule->isEmpty())
+        <div class="flash err" style="margin:0;">No room is assigned to {{ auth()->user()->section }} yet. Ask the administrator to check that your section name matches the schedule.</div>
+    @else
+        <p style="margin-bottom:8px;"><b>Today · {{ now()->format('l, M j') }}</b></p>
+        @if($myToday->isEmpty())
+            <div class="empty" style="padding:10px;">No classes today.</div>
+        @else
+            <div class="scroll"><table>
+                <tr><th>Time</th><th>Subject</th><th>Room</th><th>Status</th></tr>
+                @foreach($myToday as $e)
+                    <tr>
+                        <td>{{ $e->time }}</td><td>{{ $e->subject_code }}</td><td><b>{{ $e->room->name }}</b></td>
+                        <td>@if($e->cancellations->isNotEmpty())<span class="tag cancelled">Cancelled</span>@else<span class="tag approved">Regular</span>@endif</td>
+                    </tr>
+                @endforeach
+            </table></div>
+        @endif
+
+        <p style="margin:16px 0 8px;"><b>Weekly schedule</b></p>
+        <div class="scroll"><table>
+            <tr><th>Day</th><th>Time</th><th>Subject</th><th>Room</th></tr>
+            @foreach($mySchedule as $day => $entries)
+                @foreach($entries as $e)
+                    <tr>
+                        <td>{{ \App\Support\Availability::DAYS[$day] ?? $day }}</td><td>{{ $e->time }}</td>
+                        <td>{{ $e->subject_code }}</td><td><b>{{ $e->room->name }}</b></td>
+                    </tr>
+                @endforeach
+            @endforeach
+        </table></div>
+    @endif
+
+    @if($myApproved->isNotEmpty())
+        <p style="margin:16px 0 8px;"><b>Approved borrowed rooms</b></p>
+        <div class="scroll"><table>
+            <tr><th>Date</th><th>Time</th><th>Room</th><th>Purpose</th></tr>
+            @foreach($myApproved as $q)
+                <tr><td>{{ $q->date->format('D, M j') }}</td><td>{{ $q->time }}</td><td><b>{{ $q->room->name }}</b></td><td>{{ $q->purpose }}</td></tr>
+            @endforeach
+        </table></div>
+    @endif
+</div>
+@endif
 <div class="panel">
     <form class="row" method="GET" action="{{ route('availability') }}">
         <div><label>Day</label>
@@ -73,4 +120,5 @@
     </table></div>@endif
 </div>
 @endif
+</div>
 @endsection

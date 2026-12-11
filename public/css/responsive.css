@@ -1,0 +1,264 @@
+/*
+|--------------------------------------------------------------------------
+| responsive.css — Mobile / tablet / desktop for the whole site
+|--------------------------------------------------------------------------
+| HOW IT WORKS:
+| - One file. The browser picks the layout by screen width automatically.
+| - Phones (< 640px): single column, full-width buttons/inputs, tables scroll sideways.
+| - Tablets (640–1023px): 2-column room grid, forms in 2 columns.
+| - Desktop (1024px+): room grid expands, page content is centered with a max width.
+|
+| INSTALL:
+| 1. Save this file as:  public/css/responsive.css
+| 2. In resources/views/layouts/app.blade.php, inside <head>, add:
+|      <meta name="viewport" content="width=device-width, initial-scale=1">
+|      <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
+|    Put the <link> AFTER your existing stylesheet so these rules win on ties.
+| 3. Run: php artisan view:clear  then hard-refresh (Ctrl+F5).
+|
+| IMPORTANT: This file only ADDS responsive behavior on top of your existing
+| styles. It does not delete or replace your current CSS. If your pages use
+| different class names for header/nav/buttons, tell Claude your
+| layouts/app.blade.php and the extra CSS/JS rules can be added for those names.
+|--------------------------------------------------------------------------
+*/
+
+/* ============ Global safety (all screens) ============ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body { margin: 0; }
+
+img, video, canvas, svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Wrap long words/URLs/emails instead of pushing the page sideways */
+p, li, td, th, .note, .lines, small {
+  overflow-wrap: anywhere;
+}
+
+/* Minimum comfortable tap target for interactive elements on touch screens */
+button, .btn, input[type="submit"], select, input[type="time"], input[type="date"] {
+  min-height: 44px;
+}
+
+/* ============ Page container ============ */
+/* Works with .container, .wrap, main, or our .responsive-page wrapper */
+.container, .wrap, main, .responsive-page {
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 8px; }
+h2 { font-size: 1.25rem; line-height: 1.3; }
+
+/* ============ Header / navigation ============ */
+header, nav, .nav, .topbar, .navbar {
+  max-width: 100%;
+}
+
+/* If your nav is a row of links/buttons, let it wrap instead of overflowing */
+header nav, .nav, .topbar nav, .navbar-nav, .nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+header a, .nav a, .topbar a, .navbar a {
+  padding: 8px 10px;
+  display: inline-block;
+}
+
+/* ============ Panels / cards ============ */
+.panel {
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 16px;
+}
+
+/* ============ Forms ============ */
+/* Availability filter uses form.row — make it stack on phones */
+form.row, .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+
+form.row > div, .row > div {
+  flex: 1 1 160px;      /* each field wants ~160px, wraps to next line when tight */
+  min-width: 0;
+}
+
+label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+input[type="text"], input[type="time"], input[type="date"],
+input[type="email"], input[type="password"], input[type="file"],
+input[type="number"], select, textarea {
+  width: 100%;
+  max-width: 100%;
+  padding: 10px 12px;
+  font-size: 16px;      /* 16px stops iOS Safari from auto-zooming on focus */
+}
+
+textarea { min-height: 90px; }
+
+/* ============ Buttons ============ */
+.btn, button {
+  cursor: pointer;
+  padding: 10px 16px;
+  font-size: 1rem;
+  border-radius: 8px;
+}
+
+.btn.sm, button.sm { padding: 8px 12px; font-size: 0.9rem; }
+
+/* On phones, main action buttons go full width so they are easy to tap */
+@media (max-width: 639px) {
+  form .btn, form button:not(.sm) {
+    width: 100%;
+  }
+  .btn.ghost.sm, details.borrow summary.btn {
+    width: 100%;
+    text-align: center;
+    display: block;
+  }
+}
+
+/* ============ Chips / tags ============ */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* ============ Room grid (availability page) ============ */
+.grid, .rooms-grid {
+  display: grid;
+  grid-template-columns: 1fr;          /* phones: 1 column */
+  gap: 12px;
+}
+
+.room, .room-card {
+  padding: 14px;
+  min-width: 0;                        /* prevents grid blow-out from long text */
+}
+
+.room small, .room-card small {
+  display: block;
+  margin-top: 6px;
+}
+
+/* Tablets: 2 columns */
+@media (min-width: 640px) {
+  .grid, .rooms-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Desktop: 3 columns, wider screens get 4 */
+@media (min-width: 1024px) {
+  .grid, .rooms-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 1440px) {
+  .grid, .rooms-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* ============ Tables ============ */
+/* Your blade already wraps tables in .scroll — make that actually scroll
+   sideways on small screens instead of squashing columns. */
+.scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;  /* smooth momentum scrolling on iOS */
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;                 /* keeps columns readable; .scroll handles overflow */
+}
+
+/* Allow wrapping in the last column (e.g. Reason / Purpose) */
+td:last-child { white-space: normal; }
+
+/* ============ Flash / empty messages ============ */
+.flash, .empty {
+  padding: 12px 14px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+/* ============ Borrow <details> ============ */
+details.borrow { margin-top: 10px; }
+details.borrow form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+details.borrow form input[name="purpose"] { flex: 1 1 180px; }
+
+/* ============ PHONES: under 640px ============ */
+@media (max-width: 639px) {
+  .container, .wrap, main, .responsive-page {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  h1 { font-size: 1.35rem; }
+  h2 { font-size: 1.1rem; }
+
+  /* Stack the availability filter vertically, full width */
+  form.row, .row { flex-direction: column; align-items: stretch; }
+  form.row > div, .row > div { flex: 1 1 auto; width: 100%; }
+
+  /* Header stacks: title on top, links wrap below */
+  header { flex-direction: column; align-items: flex-start; }
+
+  th, td { padding: 8px 10px; font-size: 0.92rem; }
+
+  .panel { padding: 12px; }
+}
+
+/* ============ TABLETS: 640px to 1023px ============ */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .container, .wrap, main, .responsive-page {
+    max-width: 760px;
+  }
+}
+
+/* ============ DESKTOP: 1024px and up ============ */
+@media (min-width: 1024px) {
+  .container, .wrap, main, .responsive-page {
+    max-width: 1140px;
+  }
+
+  /* Filter fields sit in one comfortable row again */
+  form.row > div { flex: 0 1 220px; }
+
+  th, td { white-space: normal; }      /* desktop has room — allow wrapping */
+}

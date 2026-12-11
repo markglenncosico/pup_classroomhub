@@ -15,7 +15,7 @@ class Availability
     /** "13:30" -> 810 */
     public static function toMin(string $time): int
     {
-        [$h, $m] = array_map('intval', explode(':', $time));
+        [$h, $m] = array_pad(array_map('intval', explode(':', $time)), 2, 0);
         return $h * 60 + $m;
     }
 

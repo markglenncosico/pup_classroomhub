@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\HistoryController;
+use App\Http\Controllers\UsageController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PageController;
@@ -23,6 +25,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/manage/cancel', [PageController::class, 'cancel'])->name('manage.cancel');
     Route::delete('/manage/cancel', [PageController::class, 'restore'])->name('manage.restore');
 
+    // Time in / time out, history, classroom situation photos
+    Route::get('/usage', [UsageController::class, 'index'])->name('usage');
+    Route::post('/usage/time-in', [UsageController::class, 'timeIn'])->name('usage.in');
+    Route::post('/usage/{usage}/time-out', [UsageController::class, 'timeOut'])->name('usage.out');
+    Route::post('/photos', [UsageController::class, 'photoStore'])->name('photos.store');
+    Route::delete('/photos/{photo}', [UsageController::class, 'photoDestroy'])->name('photos.destroy');
+    Route::get('/history', [HistoryController::class, 'index'])->name('history');
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/requests', [AdminController::class, 'requests'])->name('requests');
         Route::post('/requests/{roomRequest}', [AdminController::class, 'decide'])->name('decide');
